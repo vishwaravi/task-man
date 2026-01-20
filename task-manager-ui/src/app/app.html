@@ -3,104 +3,24 @@
     <h1>Task Manager</h1>
   </header>
 
-  <!-- Add Task Form -->
-  <div class="task-form" *ngIf="!isEditing">
-    <h2>Add New Task</h2>
-    <div class="form-group">
-      <input type="text" [(ngModel)]="newTask.title" placeholder="Task Title" class="input-field" />
-    </div>
-    <div class="form-group">
-      <textarea [(ngModel)]="newTask.description" placeholder="Task Description" class="input-field"
-        rows="3"></textarea>
-    </div>
-    <div class="form-group">
-      <input type="date" [(ngModel)]="newTask.dueDate" placeholder="Due Date" class="input-field" />
-    </div>
-    <div class="form-actions">
-      <button (click)="addTask()" class="btn btn-primary">
-        Add Task
-      </button>
-    </div>
-  </div>
+  <!-- Task Form Component -->
+  <app-task-form
+    [isEditing]="isEditing"
+    [task]="isEditing ? editingTask! : newTask"
+    (taskSubmit)="onTaskSubmit($event)"
+    (cancel)="cancelEdit()"
+  ></app-task-form>
 
-  <!-- Edit Task Form -->
-  <div class="task-form" *ngIf="isEditing && editingTask">
-    <h2>Edit Task</h2>
-    <div class="form-group">
-      <input type="text" [(ngModel)]="editingTask.title" placeholder="Task Title" class="input-field" />
-    </div>
-    <div class="form-group">
-      <textarea [(ngModel)]="editingTask.description" placeholder="Task Description" class="input-field"
-        rows="3"></textarea>
-    </div>
-    <div class="form-group">
-      <input type="date" [(ngModel)]="editingTask.dueDate" placeholder="Due Date" class="input-field" />
-    </div>
-    <div class="form-actions">
-      <button (click)="updateTask()" class="btn btn-primary">
-        Update Task
-      </button>
-      <button (click)="cancelEdit()" class="btn btn-secondary">
-        Cancel
-      </button>
-    </div>
-  </div>
-
-  <!-- Task List -->
-  <div class="task-list">
-    @if(filteredTasks$ | async; as tasks) {
-    <div class="task-list-header">
-      <h2>Tasks ({{ tasks.length }})</h2>
-      <div class="filter-buttons">
-        <button (click)="setFilter('all')" class="btn btn-filter" [class.active]="currentFilter === 'all'">
-          All
-        </button>
-        <button (click)="setFilter('pending')" class="btn btn-filter" [class.active]="currentFilter === 'pending'">
-          Pending
-        </button>
-        <button (click)="setFilter('completed')" class="btn btn-filter" [class.active]="currentFilter === 'completed'">
-          Completed
-        </button>
-      </div>
-    </div>
-    @if(tasks.length === 0) {
-    <div class="no-tasks">
-      No tasks yet. Add your first task above!
-    </div>
-    } @else {
-    @for (task of tasks; track task.id) {
-    <div class="task-item" [class.completed]="task.isCompleted">
-      <div class="task-content">
-        <div class="task-header">
-          <h3>{{ task.title }}</h3>
-          <span class="task-status" [class.completed]="task.isCompleted">
-            {{ task.isCompleted ? 'Completed' : 'Pending' }}
-          </span>
-        </div>
-        <p>{{ task.description }}</p>
-        @if(task.dueDate) {
-        <div class="due-date" [class.overdue]="getDueDateStatus(task) === 'overdue'" 
-             [class.due-soon]="getDueDateStatus(task) === 'due-soon'">
-          {{ getDueDateText(task) }}
-        </div>
-        }
-      </div>
-      
-      <div class="task-actions">
-        <button (click)="toggleComplete(task)" class="btn btn-toggle"
-          [title]="task.isCompleted ? 'Mark as Pending' : 'Mark as Complete'">
-          {{ task.isCompleted ? '↶' : '✓' }}
-        </button>
-        <button (click)="editTask(task)" class="btn btn-edit" [disabled]="isEditing">
-          Edit
-        </button>
-        <button (click)="deleteTask(task.id)" class="btn btn-delete">
-          Delete
-        </button>
-      </div>
-    </div>
-    }
-    }
-    }
-  </div>
+  <!-- Task List Component -->
+  @if(filteredTasks$ | async; as tasks) {
+    <app-task-list
+      [tasks]="tasks"
+      [currentFilter]="currentFilter"
+      [isEditing]="isEditing"
+      (filterChange)="setFilter($event)"
+      (toggleComplete)="toggleComplete($event)"
+      (edit)="editTask($event)"
+      (delete)="deleteTask($event)"
+    ></app-task-list>
+  }
 </div>

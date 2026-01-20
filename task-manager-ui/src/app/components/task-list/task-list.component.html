@@ -1,0 +1,44 @@
+<div class="task-list">
+  <div class="task-list-header">
+    <h2>Tasks ({{ tasks.length }})</h2>
+    <div class="filter-buttons">
+      <button 
+        (click)="onFilterChange('all')" 
+        class="btn btn-filter" 
+        [class.active]="currentFilter === 'all'"
+      >
+        All
+      </button>
+      <button 
+        (click)="onFilterChange('pending')" 
+        class="btn btn-filter" 
+        [class.active]="currentFilter === 'pending'"
+      >
+        Pending
+      </button>
+      <button 
+        (click)="onFilterChange('completed')" 
+        class="btn btn-filter" 
+        [class.active]="currentFilter === 'completed'"
+      >
+        Completed
+      </button>
+    </div>
+  </div>
+
+  @if(tasks.length === 0) {
+    <div class="no-tasks">
+      No tasks yet. Add your first task above!
+    </div>
+  } @else {
+    @for (task of tasks; track task.id) {
+      <app-task-item
+        [task]="task"
+        [isEditing]="isEditing"
+        (toggleComplete)="onToggleComplete($event)"
+        (edit)="onEdit($event)"
+        (delete)="onDelete($event)"
+      ></app-task-item>
+    }
+  }
+</div>

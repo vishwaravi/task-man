@@ -1,0 +1,43 @@
+<div class="task-item" [class.completed]="task.isCompleted">
+  <div class="task-content">
+    <div class="task-header">
+      <h3>{{ task.title }}</h3>
+      <span class="task-status" [class.completed]="task.isCompleted">
+        {{ task.isCompleted ? 'Completed' : 'Pending' }}
+      </span>
+    </div>
+    <p>{{ task.description }}</p>
+    @if(task.dueDate) {
+      <div 
+        class="due-date" 
+        [class.overdue]="getDueDateStatus() === 'overdue'" 
+        [class.due-soon]="getDueDateStatus() === 'due-soon'"
+      >
+        {{ getDueDateText() }}
+      </div>
+    }
+  </div>
+  
+  <div class="task-actions">
+    <button 
+      (click)="onToggleComplete()" 
+      class="btn btn-toggle"
+      [title]="task.isCompleted ? 'Mark as Pending' : 'Mark as Complete'"
+    >
+      {{ task.isCompleted ? '↶' : '✓' }}
+    </button>
+    <button 
+      (click)="onEdit()" 
+      class="btn btn-edit" 
+      [disabled]="isEditing"
+    >
+      Edit
+    </button>
+    <button 
+      (click)="onDelete()" 
+      class="btn btn-delete"
+    >
+      Delete
+    </button>
+  </div>
+</div>

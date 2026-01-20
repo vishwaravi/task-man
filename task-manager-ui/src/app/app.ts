@@ -1,13 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { TaskService } from './services/task.service';
 import { Task } from './models/task.model';
 import { BehaviorSubject } from 'rxjs';
+import { TaskFormComponent } from './components/task-form/task-form.component';
+import { TaskListComponent } from './components/task-list/task-list.component';
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, TaskFormComponent, TaskListComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -40,9 +41,17 @@ export class App implements OnInit {
     });
   }
 
-  addTask(): void {
-    if (this.newTask.title.trim()) {
-      this.taskService.createTask(this.newTask).subscribe({
+  onTaskSubmit(task: Task): void {
+    if (this.isEditing) {
+      this.updateTask(task);
+    } else {
+      this.addTask(task);
+    }
+  }
+
+  addTask(task: Task): void {
+    if (task.title.trim()) {
+      this.taskService.createTask(task).subscribe({
         next: () => {
           this.loadTasks();
           this.newTask = {
@@ -63,9 +72,9 @@ export class App implements OnInit {
     this.editingTask = { ...task };
   }
 
-  updateTask(): void {
-    if (this.editingTask && this.editingTask.id) {
-      this.taskService.updateTask(this.editingTask.id, this.editingTask).subscribe({
+  updateTask(task: Task): void {
+    if (task.id) {
+      this.taskService.updateTask(task.id, task).subscribe({
         next: () => {
           this.loadTasks();
           this.cancelEdit();
@@ -96,17 +105,15 @@ export class App implements OnInit {
     }
   }
 
-  deleteTask(id: string | undefined): void {
-    if (id && confirm('Are you sure you want to delete this task?')) {
-      this.taskService.deleteTask(id).subscribe({
-        next: () => {
-          this.loadTasks();
-        },
-        error: (error) => {
-          console.error('Error deleting task:', error);
-        }
-      });
-    }
+  deleteTask(id: string): void {
+    this.taskService.deleteTask(id).subscribe({
+      next: () => {
+        this.loadTasks();
+      },
+      error: (error) => {
+        console.error('Error deleting task:', error);
+      }
+    });
   }
 
   applyFilter(): void {
@@ -125,44 +132,5 @@ export class App implements OnInit {
   setFilter(filter: 'all' | 'pending' | 'completed'): void {
     this.currentFilter = filter;
     this.applyFilter();
-  }
-
-  getDueDateStatus(task: Task): 'overdue' | 'due-soon' | 'normal' | null {
-    if (!task.dueDate || task.isCompleted) return null;
-
-    const dueDate = new Date(task.dueDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    dueDate.setHours(0, 0, 0, 0);
-
-    const diffTime = dueDate.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 0) return 'overdue';
-    if (diffDays <= 3) return 'due-soon';
-    return 'normal';
-  }
-
-  getDueDateText(task: Task): string {
-    if (!task.dueDate) return '';
-
-    const dueDate = new Date(task.dueDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    dueDate.setHours(0, 0, 0, 0);
-
-    const diffTime = dueDate.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 0) {
-      return `Overdue by ${Math.abs(diffDays)} day${Math.abs(diffDays) !== 1 ? 's' : ''}`;
-    } else if (diffDays === 0) {
-      return 'Due today';
-    } else if (diffDays === 1) {
-      return 'Due tomorrow';
-    } else if (diffDays <= 3) {
-      return `Due in ${diffDays} days`;
-    }
-    return `Due ${dueDate.toLocaleDateString()}`;
   }
 }

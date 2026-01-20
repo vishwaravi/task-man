@@ -1,0 +1,37 @@
+<div class="task-form">
+  <h2>{{ isEditing ? 'Edit Task' : 'Add New Task' }}</h2>
+  <div class="form-group">
+    <input 
+      type="text" 
+      [(ngModel)]="task.title" 
+      placeholder="Task Title" 
+      class="input-field" 
+    />
+  </div>
+  <div class="form-group">
+    <textarea 
+      [(ngModel)]="task.description" 
+      placeholder="Task Description" 
+      class="input-field"
+      rows="3"
+    ></textarea>
+  </div>
+  <div class="form-group">
+    <input 
+      type="date" 
+      [(ngModel)]="task.dueDate" 
+      placeholder="Due Date" 
+      class="input-field" 
+    />
+  </div>
+  <div class="form-actions">
+    <button (click)="onSubmit()" class="btn btn-primary">
+      {{ isEditing ? 'Update Task' : 'Add Task' }}
+    </button>
+    @if (isEditing) {
+      <button (click)="onCancel()" class="btn btn-secondary">
+        Cancel
+      </button>
+    }
+  </div>
+</div>
