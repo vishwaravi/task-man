@@ -77,3 +77,4 @@ D:\TaskMan\TaskManagerApi\obj\Debug\net10.0\refint\TaskManagerApi.dll
 D:\TaskMan\TaskManagerApi\obj\Debug\net10.0\TaskManagerApi.pdb
 D:\TaskMan\TaskManagerApi\obj\Debug\net10.0\TaskManagerApi.genruntimeconfig.cache
 D:\TaskMan\TaskManagerApi\obj\Debug\net10.0\ref\TaskManagerApi.dll
+D:\TaskMan\TaskManagerApi\obj\Debug\net10.0\TaskManagerApi.sourcelink.json

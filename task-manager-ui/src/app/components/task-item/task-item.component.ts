@@ -32,7 +32,7 @@ export class TaskItemComponent {
   }
 
   getDueDateStatus(): 'overdue' | 'due-soon' | 'normal' | null {
-    if (!this.task.dueDate || this.task.isCompleted) return null;
+    if (!this.task.dueDate || this.task.status === 'completed') return null;
 
     const dueDate = new Date(this.task.dueDate);
     const today = new Date();
@@ -45,6 +45,36 @@ export class TaskItemComponent {
     if (diffDays < 0) return 'overdue';
     if (diffDays <= 3) return 'due-soon';
     return 'normal';
+  }
+
+  getStatusText(): string {
+    const status = this.task.status;
+    
+    switch (status) {
+      case 'pending':
+        return 'Pending';
+      case 'in-progress':
+        return 'In Progress';
+      case 'completed':
+        return 'Completed';
+      default:
+        return 'Pending';
+    }
+  }
+
+  getStatusIcon(): string {
+    const status = this.task.status;
+    
+    switch (status) {
+      case 'pending':
+        return '⏳';
+      case 'in-progress':
+        return '🚀';
+      case 'completed':
+        return '✓';
+      default:
+        return '⏳';
+    }
   }
 
   getDueDateText(): string {

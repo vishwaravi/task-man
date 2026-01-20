@@ -19,7 +19,6 @@ public class TasksController : ControllerBase
     public async Task<ActionResult<List<TaskItem>>> GetAll()
     {
         var tasks = await _taskService.GetAllAsync();
-        Console.WriteLine(tasks);
         return Ok(tasks);
     }
 

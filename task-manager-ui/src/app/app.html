@@ -1,26 +1,6 @@
-<div class="container">
-  <header>
-    <h1>Task Manager</h1>
-  </header>
-
-  <!-- Task Form Component -->
-  <app-task-form
-    [isEditing]="isEditing"
-    [task]="isEditing ? editingTask! : newTask"
-    (taskSubmit)="onTaskSubmit($event)"
-    (cancel)="cancelEdit()"
-  ></app-task-form>
-
-  <!-- Task List Component -->
-  @if(filteredTasks$ | async; as tasks) {
-    <app-task-list
-      [tasks]="tasks"
-      [currentFilter]="currentFilter"
-      [isEditing]="isEditing"
-      (filterChange)="setFilter($event)"
-      (toggleComplete)="toggleComplete($event)"
-      (edit)="editTask($event)"
-      (delete)="deleteTask($event)"
-    ></app-task-list>
-  }
+<div class="app">
+  <app-navigation></app-navigation>
+  <main class="app-main">
+    <router-outlet></router-outlet>
+  </main>
 </div>

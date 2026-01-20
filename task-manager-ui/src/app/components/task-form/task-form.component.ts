@@ -12,10 +12,11 @@ import { Task } from '../../models/task.model';
 })
 export class TaskFormComponent {
   @Input() isEditing = false;
+  @Input() showCancel = true;
   @Input() task: Task = {
     title: '',
     description: '',
-    isCompleted: false
+    status: 'pending'
   };
 
   @Output() taskSubmit = new EventEmitter<Task>();

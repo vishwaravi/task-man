@@ -1,5 +1,6 @@
 using MongoDB.Driver;
 using TaskManagerApi.Models;
+using Microsoft.Extensions.Options;
 
 namespace TaskManagerApi.Services;
 
@@ -7,11 +8,10 @@ public class TaskService
 {
     private readonly IMongoCollection<TaskItem> _tasks;
 
-    public TaskService(MongoDbSettings settings)
+    public TaskService(IMongoClient client, IOptions<MongoDbSettings> settings)
     {
-        var client = new MongoClient(settings.ConnectionString);
-        var database = client.GetDatabase(settings.DatabaseName);
-        _tasks = database.GetCollection<TaskItem>(settings.TasksCollectionName);
+        var database = client.GetDatabase(settings.Value.DatabaseName);
+        _tasks = database.GetCollection<TaskItem>(settings.Value.TasksCollectionName);
     }
 
     public async Task<List<TaskItem>> GetAllAsync() =>

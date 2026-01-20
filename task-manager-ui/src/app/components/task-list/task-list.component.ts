@@ -12,17 +12,11 @@ import { TaskItemComponent } from '../task-item/task-item.component';
 })
 export class TaskListComponent {
   @Input() tasks: Task[] = [];
-  @Input() currentFilter: 'all' | 'pending' | 'completed' = 'all';
   @Input() isEditing = false;
 
-  @Output() filterChange = new EventEmitter<'all' | 'pending' | 'completed'>();
   @Output() toggleComplete = new EventEmitter<Task>();
   @Output() edit = new EventEmitter<Task>();
   @Output() delete = new EventEmitter<string>();
-
-  onFilterChange(filter: 'all' | 'pending' | 'completed'): void {
-    this.filterChange.emit(filter);
-  }
 
   onToggleComplete(task: Task): void {
     this.toggleComplete.emit(task);

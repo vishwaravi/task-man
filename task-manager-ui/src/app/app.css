@@ -1,29 +1,14 @@
-.container {
-  max-width: 700px;
-  margin: 0 auto;
+.app {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
 }
 
-header {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-
-header h1 {
-  color: #f1f5f9;
-  font-size: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.task-item h3 {
-  font-size: 1.0625rem;
-  color: #f1f5f9;
-  font-weight: 600;
-  word-break: break-word;
-}
-
-.task-item.completed h3 {
-  text-decoration: line-through;
+.app-main {
+  flex: 1;
+  overflow-y: auto;
+  /* text-decoration: line-through; */
   color: #64748b;
 }
 

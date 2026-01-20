@@ -1,9 +1,12 @@
-<div class="task-item" [class.completed]="task.isCompleted">
+<div class="task-item" [class.completed]="task.status === 'completed'" [class.in-progress]="task.status === 'in-progress'">
   <div class="task-content">
     <div class="task-header">
       <h3>{{ task.title }}</h3>
-      <span class="task-status" [class.completed]="task.isCompleted">
-        {{ task.isCompleted ? 'Completed' : 'Pending' }}
+      <span class="task-status" 
+            [class.completed]="task.status === 'completed'"
+            [class.in-progress]="task.status === 'in-progress'"
+            [class.pending]="task.status === 'pending'">
+        {{ getStatusText() }}
       </span>
     </div>
     <p>{{ task.description }}</p>
@@ -22,9 +25,12 @@
     <button 
       (click)="onToggleComplete()" 
       class="btn btn-toggle"
-      [title]="task.isCompleted ? 'Mark as Pending' : 'Mark as Complete'"
+      [class.pending]="task.status === 'pending'"
+      [class.in-progress]="task.status === 'in-progress'"
+      [class.completed]="task.status === 'completed'"
+      [title]="task.status === 'pending' ? 'Start Task' : task.status === 'in-progress' ? 'Complete Task' : 'Mark as Pending'"
     >
-      {{ task.isCompleted ? '↶' : '✓' }}
+      {{ getStatusIcon() }}
     </button>
     <button 
       (click)="onEdit()" 

@@ -1,0 +1,59 @@
+<div class="dashboard">
+  <h2>📊 Dashboard</h2>
+  
+  <div class="stats-grid">
+    <!-- Total Tasks -->
+    <div class="stat-card total">
+      <div class="stat-icon">📝</div>
+      <div class="stat-content">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-value">{{ stats().total }}</div>
+      </div>
+    </div>
+
+    <!-- Pending Tasks -->
+    <div class="stat-card pending">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-content">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value">{{ stats().pending }}</div>
+      </div>
+    </div>
+
+    <!-- In Progress Tasks -->
+    <div class="stat-card in-progress">
+      <div class="stat-icon">🚀</div>
+      <div class="stat-content">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value">{{ stats().inProgress }}</div>
+      </div>
+    </div>
+
+    <!-- Completed Tasks -->
+    <div class="stat-card completed">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value">{{ stats().completed }}</div>
+      </div>
+    </div>
+
+    <!-- Overdue Tasks -->
+    <div class="stat-card overdue" [class.alert]="stats().overdue > 0">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-content">
+        <div class="stat-label">Overdue</div>
+        <div class="stat-value">{{ stats().overdue }}</div>
+      </div>
+    </div>
+
+    <!-- Due Today -->
+    <div class="stat-card due-today" [class.highlight]="stats().dueToday > 0">
+      <div class="stat-icon">📅</div>
+      <div class="stat-content">
+        <div class="stat-label">Due Today</div>
+        <div class="stat-value">{{ stats().dueToday }}</div>
+      </div>
+    </div>
+  </div>
+</div>

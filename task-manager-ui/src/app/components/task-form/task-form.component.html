@@ -16,19 +16,32 @@
       rows="3"
     ></textarea>
   </div>
-  <div class="form-group">
-    <input 
-      type="date" 
-      [(ngModel)]="task.dueDate" 
-      placeholder="Due Date" 
-      class="input-field" 
-    />
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select 
+        [(ngModel)]="task.status" 
+        class="input-field"
+      >
+        <option value="pending">⏳ Pending</option>
+        <option value="in-progress">🚀 In Progress</option>
+        <option value="completed">✅ Completed</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Due Date</label>
+      <input 
+        type="date" 
+        [(ngModel)]="task.dueDate" 
+        class="input-field" 
+      />
+    </div>
   </div>
   <div class="form-actions">
     <button (click)="onSubmit()" class="btn btn-primary">
       {{ isEditing ? 'Update Task' : 'Add Task' }}
     </button>
-    @if (isEditing) {
+    @if (showCancel) {
       <button (click)="onCancel()" class="btn btn-secondary">
         Cancel
       </button>
