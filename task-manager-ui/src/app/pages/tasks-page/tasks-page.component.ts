@@ -1,9 +1,13 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { map, shareReplay } from 'rxjs/operators';
 import { TaskService } from '../../services/task.service';
 import { Task } from '../../models/task.model';
 import { TaskFormComponent } from '../../components/task-form/task-form.component';
 import { TaskListComponent } from '../../components/task-list/task-list.component';
+
+type StatusFilter = 'all' | 'pending' | 'in-progress' | 'completed';
 
 @Component({
   selector: 'app-tasks-page',
@@ -13,64 +17,61 @@ import { TaskListComponent } from '../../components/task-list/task-list.componen
   styleUrl: './tasks-page.component.css'
 })
 export class TasksPageComponent implements OnInit {
-  tasks = signal<Task[]>([]);
+  isModalOpen = false;
+  editingTaskId: string | null = null;
+  draftTask: Task = this.createEmptyTask();
 
-  statusFilter = signal<'all' | 'pending' | 'in-progress' | 'completed'>('all');
-
-  isModalOpen = signal(false);
-  editingTaskId = signal<string | null>(null);
-  draftTask = signal<Task>(this.createEmptyTask());
-
-  isEditing = computed(() => this.editingTaskId() !== null);
-  filteredTasks = computed(() => {
-    const tasks = this.tasks() ?? [];
-    const filter = this.statusFilter();
-
-    let filtered = tasks;
-
-    if (filter !== 'all') {
-      filtered = filtered.filter(task => task.status === filter);
-    }
-
-    return filtered;
-  });
+  private statusFilterSubject = new BehaviorSubject<StatusFilter>('all');
+  
+  tasks$!: Observable<Task[]>;
+  filteredTasks$!: Observable<Task[]>;
 
   constructor(private taskService: TaskService) { }
 
   ngOnInit(): void {
-    this.loadTasks();
+    this.tasks$ = this.taskService.getAllTasks().pipe(
+      map(tasks => tasks ?? []),
+      shareReplay(1)
+    );
+
+    this.filteredTasks$ = combineLatest([this.tasks$, this.statusFilterSubject]).pipe(
+      map(([tasks, filter]) => filter === 'all' ? tasks : tasks.filter(t => t.status === filter))
+    );
   }
 
-  loadTasks(): void {
-    this.taskService.getAllTasks().subscribe({
-      next: (tasks) => {
-        this.tasks.set(tasks ?? []);
-      },
-      error: (error) => console.error('Error loading tasks:', error)
-    });
+  get isEditing(): boolean {
+    return this.editingTaskId !== null;
+  }
+
+  get statusFilter(): StatusFilter {
+    return this.statusFilterSubject.value;
+  }
+
+  setFilter(filter: StatusFilter): void {
+    this.statusFilterSubject.next(filter);
   }
 
   openCreateTask(): void {
-    this.editingTaskId.set(null);
-    this.draftTask.set(this.createEmptyTask());
-    this.isModalOpen.set(true);
+    this.editingTaskId = null;
+    this.draftTask = this.createEmptyTask();
+    this.isModalOpen = true;
   }
 
   openEditTask(task: Task): void {
-    this.editingTaskId.set(task.id ?? null);
-    this.draftTask.set({ ...task });
-    this.isModalOpen.set(true);
+    this.editingTaskId = task.id ?? null;
+    this.draftTask = { ...task };
+    this.isModalOpen = true;
   }
 
   closeModal(): void {
-    this.isModalOpen.set(false);
-    this.editingTaskId.set(null);
+    this.isModalOpen = false;
+    this.editingTaskId = null;
   }
 
   onTaskSubmit(task: Task): void {
     if (!task.title?.trim()) return;
 
-    if (this.isEditing()) {
+    if (this.isEditing) {
       this.updateTask(task);
       return;
     }
@@ -81,8 +82,8 @@ export class TasksPageComponent implements OnInit {
   addTask(task: Task): void {
     this.taskService.createTask(task).subscribe({
       next: () => {
-        this.loadTasks();
         this.closeModal();
+        this.ngOnInit();
       },
       error: (error) => {
         console.error('Error creating task:', error);
@@ -95,8 +96,8 @@ export class TasksPageComponent implements OnInit {
 
     this.taskService.updateTask(task.id, task).subscribe({
       next: () => {
-        this.loadTasks();
         this.closeModal();
+        this.ngOnInit();
       },
       error: (error) => {
         console.error('Error updating task:', error);
@@ -106,7 +107,6 @@ export class TasksPageComponent implements OnInit {
 
   toggleComplete(task: Task): void {
     if (task.id) {
-      // Cycle through statuses: pending -> in-progress -> completed -> pending
       let newStatus: 'pending' | 'in-progress' | 'completed';
       if (task.status === 'pending') {
         newStatus = 'in-progress';
@@ -119,7 +119,7 @@ export class TasksPageComponent implements OnInit {
       const updatedTask = { ...task, status: newStatus };
       this.taskService.updateTask(task.id, updatedTask).subscribe({
         next: () => {
-          this.loadTasks();
+          this.ngOnInit();
         },
         error: (error) => {
           console.error('Error updating task:', error);
@@ -131,16 +131,12 @@ export class TasksPageComponent implements OnInit {
   deleteTask(id: string): void {
     this.taskService.deleteTask(id).subscribe({
       next: () => {
-        this.loadTasks();
+        this.ngOnInit();
       },
       error: (error) => {
         console.error('Error deleting task:', error);
       }
     });
-  }
-
-  setFilter(filter: 'all' | 'pending' | 'in-progress' | 'completed'): void {
-    this.statusFilter.set(filter);
   }
 
   private createEmptyTask(): Task {

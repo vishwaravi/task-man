@@ -4,5 +4,7 @@
     <p class="page-subtitle">Overview of your tasks and progress</p>
   </div>
   
-  <app-dashboard [tasks]="tasks()"></app-dashboard>
+  @if (tasks$ | async; as tasks) {
+    <app-dashboard [tasks]="tasks"></app-dashboard>
+  }
 </div>

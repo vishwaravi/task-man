@@ -1,5 +1,7 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { TaskService } from '../../services/task.service';
 import { Task } from '../../models/task.model';
 import { DashboardComponent } from '../../components/dashboard/dashboard.component';
@@ -12,20 +14,13 @@ import { DashboardComponent } from '../../components/dashboard/dashboard.compone
   styleUrl: './dashboard-page.component.css'
 })
 export class DashboardPageComponent implements OnInit {
-  tasks = signal<Task[]>([]);
+  tasks$!: Observable<Task[]>;
 
   constructor(private taskService: TaskService) { }
 
   ngOnInit(): void {
-    this.loadTasks();
-  }
-
-  loadTasks(): void {
-    this.taskService.getAllTasks().subscribe({
-      next: (tasks) => {
-        this.tasks.set(tasks ?? []);
-      },
-      error: (error) => console.error('Error loading tasks:', error)
-    });
+    this.tasks$ = this.taskService.getAllTasks().pipe(
+      map(tasks => tasks ?? [])
+    );
   }
 }

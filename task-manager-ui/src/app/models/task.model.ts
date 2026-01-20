@@ -5,7 +5,6 @@ export interface Task {
   title: string;
   description: string;
   status: TaskStatus;
-  isCompleted?: boolean; // Keep for backward compatibility
   createdAt?: Date;
   dueDate?: Date;
 }
